@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <script>
+      try {
+        var __t = localStorage.getItem("pro-lounge-theme");
+        document.documentElement.classList.toggle("dark", __t !== "light");
+      } catch (e) {
+        document.documentElement.classList.add("dark");
+      }
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pro Lounge — Queue With Pros</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      (function () {
+        var box = document.createElement("div");
+        box.id = "boot-diagnostics";
+        box.setAttribute("aria-live", "polite");
+        box.style.cssText =
+          "display:none;position:fixed;left:0;right:0;bottom:0;max-height:45vh;overflow:auto;z-index:2147483647;" +
+          "background:#111827;color:#f9fafb;font:12px/1.45 ui-monospace,monospace;padding:14px 16px;" +
+          "border-top:3px solid #dc2628;white-space:pre-wrap;word-break:break-word;";
+        function show(msg) {
+          box.style.display = "block";
+          box.textContent += (box.textContent ? "\n\n" : "") + msg;
+        }
+        window.addEventListener("error", function (e) {
+          show(
+            (e.message || "Script error") +
+              (e.filename ? "\n" + e.filename + ":" + e.lineno + ":" + e.colno : ""),
+          );
+        });
+        window.addEventListener("unhandledrejection", function (e) {
+          var r = e.reason;
+          show("Unhandled: " + (r && r.message ? r.message : String(r)));
+        });
+        document.body.appendChild(box);
+        setTimeout(function () {
+          var root = document.getElementById("root");
+          if (root && root.childElementCount === 0) {
+            show(
+              "Nothing rendered after 10s. Open this URL in full Chrome or Edge (not Cursor’s Simple Browser): " +
+                location.href,
+            );
+          }
+        }, 10000);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx?v=ow-theme-1"></script>
+  </body>
+</html>

@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.get('isPro', false) == false
+        && !request.resource.data.keys().hasAny([
+          'stripeConnectAccountId',
+          'stripeConnectChargesEnabled',
+          'stripeConnectPayoutsEnabled',
+          'stripeConnectDetailsSubmitted',
+          'stripeConnectUpdatedAt'
+        ]);
+      allow update: if request.auth != null
+        && request.auth.uid == userId
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'isPro',
+          'stripeConnectAccountId',
+          'stripeConnectChargesEnabled',
+          'stripeConnectPayoutsEnabled',
+          'stripeConnectDetailsSubmitted',
+          'stripeConnectUpdatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /proProfiles/{proId} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null && request.auth.uid == proId;
+    }
+
+    match /bookings/{bookingId} {
+      allow read: if request.auth != null
+        && (resource.data.playerId == request.auth.uid || resource.data.proId == request.auth.uid);
+      allow create: if request.auth != null
+        && request.resource.data.playerId == request.auth.uid
+        && request.resource.data.get('paymentStatus', 'unpaid') == 'unpaid'
+        && !request.resource.data.keys().hasAny([
+          'stripeCheckoutSessionId',
+          'stripePaymentIntentId',
+          'amountCents',
+          'platformFeeCents',
+          'currency',
+          'paymentUpdatedAt'
+        ]);
+      allow update: if request.auth != null
+        && (resource.data.playerId == request.auth.uid || resource.data.proId == request.auth.uid)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'paymentStatus',
+          'stripeCheckoutSessionId',
+          'stripePaymentIntentId',
+          'amountCents',
+          'platformFeeCents',
+          'currency',
+          'paymentUpdatedAt'
+        ]);
+
+      match /messages/{messageId} {
+        allow read: if request.auth != null
+          && (get(/databases/$(database)/documents/bookings/$(bookingId)).data.playerId == request.auth.uid
+              || get(/databases/$(database)/documents/bookings/$(bookingId)).data.proId == request.auth.uid);
+        allow create: if request.auth != null
+          && request.resource.data.authorId == request.auth.uid
+          && exists(/databases/$(database)/documents/bookings/$(bookingId))
+          && (get(/databases/$(database)/documents/bookings/$(bookingId)).data.playerId == request.auth.uid
+              || get(/databases/$(database)/documents/bookings/$(bookingId)).data.proId == request.auth.uid);
+      }
+    }
+  }
+}
