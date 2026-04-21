@@ -3,7 +3,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { useTheme } from "@/contexts/theme-context";
 
 const linkBase =
-  "flex h-full items-center justify-center px-5 font-mono text-[11px] uppercase tracking-[0.26em] text-muted hover-fg border-l border-ui";
+  "flex h-full items-center justify-center border-l border-ui px-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted hover-fg sm:px-5 sm:text-[11px] sm:tracking-[0.26em]";
 
 function SunIcon() {
   return (
@@ -32,7 +32,7 @@ export function SiteHeader() {
         <div className="col-span-12 flex items-stretch border-x border-ui">
           <Link
             to="/"
-            className="flex items-center gap-3 border-r border-ui px-5 py-4 font-display text-[13px] uppercase tracking-[0.35em]"
+            className="flex items-center gap-2 border-r border-ui px-3 py-4 font-display text-[12px] uppercase tracking-[0.22em] sm:gap-3 sm:px-5 sm:text-[13px] sm:tracking-[0.35em]"
           >
             <span className="text-fg">Pro</span>
             <span className="text-orange-700 dark:text-signal">Lounge</span>
@@ -41,33 +41,35 @@ export function SiteHeader() {
             <NavLink to="/play" className={({ isActive }) => `${linkBase} ${isActive ? "text-fg" : ""}`}>
               Portal
             </NavLink>
+            <NavLink to="/account" className={({ isActive }) => `${linkBase} ${isActive ? "text-fg" : ""}`}>
+              Account
+            </NavLink>
             <NavLink
               to="/pro/dashboard"
-              className={({ isActive }) => `${linkBase} ${isActive ? "text-fg" : ""}`}
+              className={({ isActive }) => `${linkBase} hidden sm:flex ${isActive ? "text-fg" : ""}`}
             >
               Pro desk
             </NavLink>
-            <a className={linkBase} href="https://discord.com/" rel="noreferrer" target="_blank">
-              Discord
-            </a>
           </nav>
           <div className="ml-auto flex items-stretch">
             <button
               type="button"
               onClick={() => toggleTheme()}
-              className="flex items-center justify-center gap-2 border-l border-ui px-4 font-mono text-[11px] uppercase tracking-[0.22em] text-muted hover-fg"
+              className="flex items-center justify-center gap-2 border-l border-ui px-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted hover-fg sm:px-4 sm:text-[11px] sm:tracking-[0.22em]"
               aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
             >
               {theme === "dark" ? <SunIcon /> : <MoonIcon />}
               <span className="hidden sm:inline">{theme === "dark" ? "Light" : "Dark"}</span>
             </button>
             {firebaseConfigured && loading ? (
-              <div className="flex items-center border-l border-ui px-5 font-mono text-[11px] text-muted">Auth…</div>
+              <div className="flex items-center border-l border-ui px-3 font-mono text-[10px] text-muted sm:px-5 sm:text-[11px]">
+                Auth…
+              </div>
             ) : null}
             {firebaseConfigured && !loading && user ? (
               <button
                 type="button"
-                className="border-l border-ui px-5 font-mono text-[11px] uppercase tracking-[0.22em] text-muted hover-fg"
+                className="border-l border-ui px-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted hover-fg sm:px-5 sm:text-[11px] sm:tracking-[0.22em]"
                 onClick={() => void signOutUser()}
               >
                 Sign out
@@ -76,7 +78,7 @@ export function SiteHeader() {
             {firebaseConfigured && !loading && !user ? (
               <Link
                 to="/login"
-                className="flex items-center border-l border-ui px-5 font-mono text-[11px] uppercase tracking-[0.22em] text-muted hover-fg"
+                className="flex items-center border-l border-ui px-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted hover-fg sm:px-5 sm:text-[11px] sm:tracking-[0.22em]"
               >
                 Sign in
               </Link>

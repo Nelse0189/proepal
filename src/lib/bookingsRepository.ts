@@ -7,8 +7,8 @@ import {
   orderBy,
   query,
   serverTimestamp,
+  Timestamp,
   where,
-  type Timestamp,
   type Unsubscribe,
 } from "firebase/firestore";
 import { firebaseReady, getFirestoreDb } from "@/firebase";
@@ -34,12 +34,13 @@ export async function createBooking(input: {
   playerId: string;
   playerDisplayName: string;
   notes: string;
+  scheduledStartAt?: Date;
 }): Promise<string> {
   if (!firebaseReady) {
     return `local-${crypto.randomUUID()}`;
   }
   const db = getFirestoreDb();
-  const ref = await addDoc(collection(db, "bookings"), {
+  const payload: Record<string, unknown> = {
     proId: input.proId,
     playerId: input.playerId,
     playerDisplayName: input.playerDisplayName,
@@ -47,7 +48,11 @@ export async function createBooking(input: {
     status: "requested" satisfies BookingStatus,
     paymentStatus: "unpaid" satisfies BookingPaymentStatus,
     createdAt: serverTimestamp(),
-  });
+  };
+  if (input.scheduledStartAt) {
+    payload.scheduledStartAt = Timestamp.fromDate(input.scheduledStartAt);
+  }
+  const ref = await addDoc(collection(db, "bookings"), payload);
   return ref.id;
 }
 
@@ -59,6 +64,7 @@ function mapBookingDoc(d: { id: string; data: () => Record<string, unknown> }): 
     playerId: String(data.playerId ?? ""),
     playerDisplayName: String(data.playerDisplayName ?? ""),
     notes: String(data.notes ?? ""),
+    scheduledStartAt: (data.scheduledStartAt as Timestamp | undefined) ?? null,
     status: (data.status as BookingStatus) ?? "requested",
     createdAt: (data.createdAt as Timestamp | undefined) ?? null,
     paymentStatus: parsePaymentStatus(data.paymentStatus),
@@ -185,6 +191,7 @@ export async function getBooking(bookingId: string): Promise<Booking | null> {
     playerId: String(data.playerId ?? ""),
     playerDisplayName: String(data.playerDisplayName ?? ""),
     notes: String(data.notes ?? ""),
+    scheduledStartAt: (data.scheduledStartAt as Timestamp | undefined) ?? null,
     status: (data.status as BookingStatus) ?? "requested",
     createdAt: (data.createdAt as Timestamp | undefined) ?? null,
     paymentStatus: parsePaymentStatus(data.paymentStatus),

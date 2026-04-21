@@ -13,6 +13,12 @@ export type AuthContextValue = {
   firebaseConfigured: boolean;
   signInWithGoogle: () => Promise<void>;
   signOutUser: () => Promise<void>;
+  /** Link X (Twitter) to the signed-in account. Requires Twitter enabled in Firebase Auth console. */
+  linkTwitterAccount: () => Promise<void>;
+  /** Remove Twitter from the signed-in account and clear stored handle in Firestore. */
+  unlinkTwitterAccount: () => Promise<void>;
+  /** Reload the Firebase user (e.g. after updating profile or linking providers). */
+  refreshAuthUser: () => Promise<void>;
 };
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

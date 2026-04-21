@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { ShellLayout } from "@/components/ShellLayout";
+import { AccountPage } from "@/pages/AccountPage";
 import { BookingPage } from "@/pages/BookingPage";
 import { HomePage } from "@/pages/HomePage";
 import { LoginPage } from "@/pages/LoginPage";
@@ -14,6 +15,7 @@ export default function App() {
       <Route element={<ShellLayout />}>
         <Route index element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/account" element={<AccountPage />} />
         <Route path="/play" element={<ProsPage />} />
         <Route path="/pro/dashboard" element={<ProDashboardPage />} />
         <Route path="/terms" element={<TermsPage />} />

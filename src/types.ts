@@ -27,6 +27,8 @@ export type Booking = {
   playerId: string;
   playerDisplayName: string;
   notes: string;
+  /** When the player wants the session to start (timezone: stored as absolute instant). */
+  scheduledStartAt: Timestamp | null;
   status: BookingStatus;
   createdAt: Timestamp | null;
   paymentStatus: BookingPaymentStatus;
@@ -48,6 +50,10 @@ export type UserProfile = {
   isPro: boolean;
   displayName: string | null;
   email: string | null;
+  /** Profile photo URL (custom upload or synced from a linked provider). */
+  photoURL?: string | null;
+  /** X (Twitter) username without @, set when the player links Twitter in account settings. */
+  twitterHandle?: string | null;
   /** Written only by Cloud Functions / Stripe webhooks. */
   stripeConnectAccountId?: string | null;
   stripeConnectChargesEnabled?: boolean;

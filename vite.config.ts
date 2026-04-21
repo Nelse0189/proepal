@@ -7,6 +7,8 @@ export default defineConfig({
   server: {
     headers: {
       "Cache-Control": "no-store",
+      // Lets Google OAuth popup communicate with the opener (avoids COOP blocking window.closed).
+      "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
     },
   },
   resolve: {

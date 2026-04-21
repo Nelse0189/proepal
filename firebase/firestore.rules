@@ -1,10 +1,17 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isUserDoc(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
     match /users/{userId} {
-      allow read: if request.auth != null && request.auth.uid == userId;
-      allow create: if request.auth != null
-        && request.auth.uid == userId
+      allow read: if isUserDoc(userId);
+      allow create: if isUserDoc(userId)
         && request.resource.data.get('isPro', false) == false
         && !request.resource.data.keys().hasAny([
           'stripeConnectAccountId',
@@ -13,8 +20,7 @@ service cloud.firestore {
           'stripeConnectDetailsSubmitted',
           'stripeConnectUpdatedAt'
         ]);
-      allow update: if request.auth != null
-        && request.auth.uid == userId
+      allow update: if isUserDoc(userId)
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
           'isPro',
           'stripeConnectAccountId',
@@ -32,8 +38,10 @@ service cloud.firestore {
     }
 
     match /bookings/{bookingId} {
-      allow read: if request.auth != null
-        && (resource.data.playerId == request.auth.uid || resource.data.proId == request.auth.uid);
+      // playerId / proId must be strings matching the signed-in uid (see bookingsRepository queries).
+      allow read: if signedIn()
+        && (resource.data.get('playerId', '') == request.auth.uid
+            || resource.data.get('proId', '') == request.auth.uid);
       allow create: if request.auth != null
         && request.resource.data.playerId == request.auth.uid
         && request.resource.data.get('paymentStatus', 'unpaid') == 'unpaid'

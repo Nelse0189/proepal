@@ -2,10 +2,13 @@ import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/auth-context";
 import type { Booking } from "@/types";
+import { formatScheduledStart } from "@/lib/bookingDisplay";
 import { subscribeProBookings } from "@/lib/bookingsRepository";
 import { requestStripeOnboardingUrl } from "@/lib/paymentsClient";
 
 function formatWhen(booking: Booking): string {
+  const scheduled = formatScheduledStart(booking);
+  if (scheduled) return `Session · ${scheduled}`;
   const ts = booking.createdAt;
   if (ts && "toDate" in ts && typeof ts.toDate === "function") {
     return ts.toDate().toLocaleString();
@@ -24,13 +27,24 @@ export function ProDashboardPage() {
       setRows([]);
       return;
     }
-    return subscribeProBookings(user.uid, setRows);
+    let cancelled = false;
+    let unsub: (() => void) | undefined;
+    void user.getIdToken(true).then(() => {
+      if (cancelled) return;
+      unsub = subscribeProBookings(user.uid, setRows);
+    });
+    return () => {
+      cancelled = true;
+      unsub?.();
+    };
   }, [firebaseConfigured, isPro, user]);
 
   if (!firebaseConfigured) {
     return (
-      <div className="px-8 py-12 md:px-12">
-        <p className="font-serif text-sm text-muted">Configure Firebase to load the pro dashboard.</p>
+      <div className="px-5 py-10 sm:px-8 sm:py-12 md:px-12">
+        <p className="font-serif text-sm text-muted">
+          The pro dashboard is temporarily unavailable. Please try again in a few minutes.
+        </p>
       </div>
     );
   }
@@ -41,15 +55,13 @@ export function ProDashboardPage() {
 
   if (user && !profileLoading && !isPro) {
     return (
-      <div className="px-8 py-12 md:px-12">
+      <div className="px-5 py-10 sm:px-8 sm:py-12 md:px-12">
         <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-muted">Pro dashboard</p>
-        <h1 className="mt-3 font-display text-2xl tracking-[0.1em] text-fg md:text-3xl">Access not enabled</h1>
+        <h1 className="mt-3 font-display text-2xl tracking-[0.1em] text-fg md:text-3xl">Access not yet approved</h1>
         <p className="mt-4 max-w-2xl font-serif text-sm leading-relaxed text-muted">
-          Your account is signed in as a customer. Ask an administrator to open Firestore, select{" "}
-          <code className="font-mono text-[11px]">users/{user.uid}</code>, and set the boolean field{" "}
-          <code className="font-mono text-[11px]">isPro</code> to <code className="font-mono text-[11px]">true</code>.
-          Orders appear when booking documents list your Auth UID in <code className="font-mono text-[11px]">proId</code>
-          , which matches how <code className="font-mono text-[11px]">proProfiles</code> ids are used on the roster.
+          This area is reserved for approved coaches. Your account is signed in as a player. If you believe
+          you should have coach access, contact the Pro Lounge team and include the email address on this
+          account so we can enable the dashboard for you.
         </p>
         <Link
           className="mt-8 inline-flex font-mono text-[11px] uppercase tracking-[0.28em] text-accent hover-fg"
@@ -64,19 +76,24 @@ export function ProDashboardPage() {
   return (
     <div className="grid gap-0 lg:grid-cols-12">
       <section className="border-b border-ui lg:col-span-12">
-        <div className="border-b border-ui px-8 py-10 md:px-12">
+        <div className="border-b border-ui px-5 py-8 sm:px-8 sm:py-10 md:px-12">
           <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-muted">Pros</p>
-          <h1 className="mt-3 font-display text-3xl tracking-[0.1em] text-fg md:text-4xl">Order desk</h1>
+          <h1 className="mt-3 font-display text-2xl tracking-[0.1em] text-fg sm:text-3xl md:text-4xl">Order desk</h1>
           <p className="mt-4 max-w-3xl font-serif text-sm leading-relaxed text-muted">
-            Live bookings where <code className="font-mono text-[11px]">proId</code> is your Auth UID. Open a thread to
-            coordinate in the same chat your customers use.
+            Live bookings assigned to your account. Open a thread to coordinate with each player in the same chat
+            they use to prep for the session.
           </p>
         </div>
-        <div className="border-b border-ui bg-panel-deep px-8 py-8 md:px-12">
+        <div className="border-b border-ui bg-panel-deep px-5 py-7 sm:px-8 sm:py-8 md:px-12">
           <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-muted">Stripe Connect</p>
           <p className="mt-3 max-w-3xl font-serif text-sm leading-relaxed text-muted">
-            Customers pay with Stripe Checkout. Funds route to your connected account minus the platform fee. Finish
+            Players pay with Stripe Checkout. Funds route to your connected account minus the platform fee. Finish
             onboarding before you expect paid bookings.
+          </p>
+          <p className="mt-3 max-w-3xl font-serif text-sm leading-relaxed text-muted">
+            If you prefer not to open a Stripe account, contact the Pro Lounge site admin to set up manual payment
+            (Zelle, Cash App, or Venmo). That route is coordinated off the automated checkout flow—nothing is
+            confirmed or reconciled in the app the way Stripe payments are.
           </p>
           {stripeErr ? (
             <div className="mt-4 border border-ui bg-alert-bar px-4 py-3 font-mono text-[12px] text-signal-ui">
@@ -116,11 +133,11 @@ export function ProDashboardPage() {
             </div>
           ) : null}
         </div>
-        <div className="px-8 py-10 md:px-12">
+        <div className="px-5 py-8 sm:px-8 sm:py-10 md:px-12">
           {profileLoading ? (
             <p className="font-mono text-[12px] text-muted">Loading access…</p>
           ) : rows.length === 0 ? (
-            <p className="font-serif text-sm text-muted">No orders yet. When a customer books your profile, it lands here.</p>
+            <p className="font-serif text-sm text-muted">No orders yet. When a player books your profile, it lands here.</p>
           ) : (
             <ul className="divide-y divide-stone-200 dark:divide-parchment/35 border border-ui">
               {rows.map((b) => (
@@ -134,7 +151,7 @@ export function ProDashboardPage() {
                     <p className="mt-2 break-all font-mono text-[10px] text-muted">{b.id}</p>
                   </div>
                   <div className="md:col-span-6">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted">Customer</p>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted">Player</p>
                     <p className="mt-1 font-serif text-sm text-fg">{b.playerDisplayName}</p>
                     <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.22em] text-muted">Brief</p>
                     <p className="mt-1 font-serif text-sm text-muted">{b.notes || "—"}</p>

@@ -1,62 +1,53 @@
-import { useState } from "react";
-
 const steps = [
   {
-    title: "Pick a coach",
-    body: "Filter by role, region, and session type. Every profile lists what you should bring (replay codes, rank, goals).",
+    title: "Browse verified pros",
+    body: "Every coach on Pro Lounge is vetted for competitive credentials — Top 500, Grandmaster, Contenders, and OWL Path to Pro. Filter by role, region, and availability to find the right fit.",
   },
   {
-    title: "Book a slot",
-    body: "Send a short brief. The pro confirms timing and sets expectations for the hour — duo, VOD, or hybrid.",
+    title: "Request a session by the hour",
+    body: "Pick a date and time, share a short brief — your rank, role, and what you want out of the hour — and pay the session fee securely through Stripe Checkout.",
   },
   {
-    title: "Run the session",
-    body: "Lobby up, review comms, and leave with notes you can reuse next week. Chat stays attached to the booking.",
+    title: "Queue up or review",
+    body: "Duo queue ranked, break down a VOD, or work through structured drills. Your coach confirms the lobby in the booking thread, which stays with you after the session for follow-ups.",
   },
 ] as const;
 
-function CopyRow({ label, text }: { label: string; text: string }) {
-  const [done, setDone] = useState(false);
-  return (
-    <div className="flex flex-col gap-3 border border-ui p-5 md:flex-row md:items-center md:justify-between">
-      <div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-muted">{label}</p>
-        <p className="mt-2 font-serif text-sm leading-relaxed text-stone-900/90 dark:text-parchment/90">{text}</p>
-      </div>
-      <button
-        type="button"
-        className="self-start font-mono text-[11px] uppercase tracking-[0.28em] text-accent hover-fg"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(text);
-            setDone(true);
-            setTimeout(() => setDone(false), 1400);
-          } catch {
-            setDone(false);
-          }
-        }}
-      >
-        {done ? "Copied" : "Copy"}
-      </button>
-    </div>
-  );
-}
+const trustMarks = [
+  {
+    label: "Verified coaches",
+    body: "Every pro passes a rank and competitive history check before joining the roster.",
+  },
+  {
+    label: "Secure checkout",
+    body: "Card payments are processed by Stripe. Your payment details never touch our servers.",
+  },
+  {
+    label: "Private session thread",
+    body: "Brief, notes, and replay links stay in a single thread — yours and your coach's only.",
+  },
+] as const;
 
 export function HowItWorks() {
   return (
     <section id="how" className="border-b border-ui">
       <div className="grid gap-0 md:grid-cols-12">
-        <div className="border-b border-ui px-8 py-12 md:col-span-5 md:border-b-0 md:border-r">
-          <p className="font-mono text-[11px] uppercase tracking-[0.36em] text-muted">Field manual</p>
-          <h2 className="mt-4 font-display text-3xl tracking-[0.08em] text-fg md:text-4xl">How it works</h2>
+        <div className="border-b border-ui px-5 py-10 sm:px-8 sm:py-12 md:col-span-5 md:border-b-0 md:border-r">
+          <p className="font-mono text-[11px] uppercase tracking-[0.36em] text-muted">How it works</p>
+          <h2 className="mt-4 font-display text-2xl tracking-[0.06em] text-fg sm:text-3xl sm:tracking-[0.08em] md:text-4xl">
+            Book pro Overwatch players by the hour.
+          </h2>
           <p className="mt-4 font-serif text-sm leading-relaxed text-muted">
-            The flow is intentionally lightweight: fewer forms, more time in game. Firebase powers accounts,
-            bookings, and the per-session chat channel.
+            Pro Lounge is a hourly booking platform for players who want to train with, queue with, or review
+            VODs with actual competitive Overwatch pros. Three steps from signup to lobby.
           </p>
         </div>
         <div className="md:col-span-7">
           {steps.map((step, idx) => (
-            <div key={step.title} className="border-b border-ui px-8 py-10 last:border-b-0 md:flex md:gap-10">
+            <div
+              key={step.title}
+              className="border-b border-ui px-5 py-8 last:border-b-0 sm:px-8 sm:py-10 md:flex md:gap-10"
+            >
               <div className="mb-4 font-mono text-[11px] uppercase tracking-[0.32em] text-accent md:mb-0 md:w-16">
                 {String(idx + 1).padStart(2, "0")}
               </div>
@@ -68,15 +59,18 @@ export function HowItWorks() {
           ))}
         </div>
       </div>
-      <div className="grid gap-0 border-t border-ui md:grid-cols-2">
-        <CopyRow
-          label="Session brief template"
-          text="Goals: [climb / vod / duo] · Role: [] · Rank: [] · Region: [] · Availability (timezone): [] · Replay code (if any): []"
-        />
-        <CopyRow
-          label="After-action review prompt"
-          text="What decision should I have made differently in the last fight, and what signal should I have tracked earlier?"
-        />
+      <div className="grid gap-0 border-t border-ui md:grid-cols-3">
+        {trustMarks.map((mark, idx) => (
+          <div
+            key={mark.label}
+            className={`px-5 py-6 sm:px-8 ${idx < trustMarks.length - 1 ? "border-b border-ui md:border-b-0 md:border-r" : ""}`}
+          >
+            <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-muted">{mark.label}</p>
+            <p className="mt-2 font-serif text-sm leading-relaxed text-stone-900/90 dark:text-parchment/90">
+              {mark.body}
+            </p>
+          </div>
+        ))}
       </div>
     </section>
   );

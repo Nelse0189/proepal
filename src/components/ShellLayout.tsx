@@ -26,8 +26,8 @@ export function ShellLayout() {
         </main>
         <footer className="border-t border-ui bg-panel">
           <div className="mx-auto grid max-w-6xl grid-cols-12">
-            <div className="col-span-12 flex flex-wrap items-center justify-between gap-3 border-x border-ui px-5 py-4 font-mono text-[11px] uppercase tracking-[0.22em] text-muted">
-              <span>Pro Lounge is an independent fan project layout.</span>
+            <div className="col-span-12 flex flex-wrap items-center justify-between gap-3 border-x border-ui px-4 py-4 font-mono text-[10px] uppercase tracking-[0.18em] text-muted sm:px-5 sm:text-[11px] sm:tracking-[0.22em]">
+              <span>© {new Date().getFullYear()} Pro Lounge. All rights reserved.</span>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <Link className="text-fg hover-accent" to="/terms">
                   Terms
@@ -36,7 +36,7 @@ export function ShellLayout() {
                   Refunds
                 </Link>
                 <Link className="text-fg hover-accent" to="/play">
-                  Enter roster
+                  Book a session
                 </Link>
               </div>
             </div>

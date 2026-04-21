@@ -26,6 +26,13 @@
     <div id="root"></div>
     <script>
       (function () {
+        var host = location.hostname;
+        var isDev =
+          host === "localhost" ||
+          host === "127.0.0.1" ||
+          host === "" ||
+          host.endsWith(".local");
+        if (!isDev) return;
         var box = document.createElement("div");
         box.id = "boot-diagnostics";
         box.setAttribute("aria-live", "polite");
@@ -51,10 +58,7 @@
         setTimeout(function () {
           var root = document.getElementById("root");
           if (root && root.childElementCount === 0) {
-            show(
-              "Nothing rendered after 10s. Open this URL in full Chrome or Edge (not Cursor’s Simple Browser): " +
-                location.href,
-            );
+            show("Nothing rendered after 10s: " + location.href);
           }
         }, 10000);
       })();

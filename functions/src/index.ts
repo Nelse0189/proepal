@@ -120,7 +120,7 @@ export const createCheckoutSession = onCall(
       throw new HttpsError("not-found", "Booking not found.");
     }
     if (bookingSnap.get("playerId") !== playerUid) {
-      throw new HttpsError("permission-denied", "Only the customer on this booking can pay.");
+      throw new HttpsError("permission-denied", "Only the player on this booking can pay.");
     }
 
     const paymentStatus = (bookingSnap.get("paymentStatus") as string | undefined) ?? "unpaid";
@@ -151,6 +151,12 @@ export const createCheckoutSession = onCall(
     }
 
     const amountCents = Math.max(50, Math.round(rateNum * 100));
+    const scheduledRaw = bookingSnap.get("scheduledStartAt") as { toDate?: () => Date } | undefined;
+    const scheduledLabel =
+      scheduledRaw && typeof scheduledRaw.toDate === "function"
+        ? scheduledRaw.toDate().toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
+        : null;
+
     const feePct = parseFeePercent();
     const platformFeeCents = Math.min(amountCents, Math.floor((amountCents * feePct) / 100));
     if (platformFeeCents >= amountCents) {
@@ -175,7 +181,9 @@ export const createCheckoutSession = onCall(
               unit_amount: amountCents,
               product_data: {
                 name: "Pro Lounge — coaching session (1 hr)",
-                description: `Booking ${bookingId}`,
+                description: scheduledLabel
+                  ? `Session ${scheduledLabel} · ${bookingId}`
+                  : `Booking ${bookingId}`,
               },
             },
           },

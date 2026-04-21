@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "@/contexts/auth-context";
 import type { Booking, ChatMessage } from "@/types";
 import { getBooking, sendMessage, subscribeMessages } from "@/lib/bookingsRepository";
+import { formatScheduledStart } from "@/lib/bookingDisplay";
 import { requestCheckoutSessionUrl } from "@/lib/paymentsClient";
 
 function formatMoney(amountCents: number | null, currency: string | null): string {
@@ -137,7 +138,7 @@ export function BookingPage() {
 
   if (!bookingId) {
     return (
-      <div className="px-8 py-12 md:px-12">
+      <div className="px-5 py-10 sm:px-8 sm:py-12 md:px-12">
         <p className="font-mono text-[12px] text-signal-ui">Missing booking id.</p>
       </div>
     );
@@ -146,36 +147,41 @@ export function BookingPage() {
   return (
     <div className="grid gap-0 lg:grid-cols-12">
       <section className="border-b border-ui lg:col-span-5 lg:border-b-0 lg:border-r">
-        <div className="border-b border-ui px-8 py-10 md:px-12">
+        <div className="border-b border-ui px-5 py-8 sm:px-8 sm:py-10 md:px-12">
           <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-muted">Booking</p>
-          <h1 className="mt-3 break-all font-display text-2xl tracking-[0.12em] text-fg md:text-3xl">{bookingId}</h1>
+          <h1 className="mt-3 font-display text-2xl tracking-[0.12em] text-fg md:text-3xl">Session thread</h1>
+          <p className="mt-2 break-all font-mono text-[11px] uppercase tracking-[0.22em] text-muted">
+            Ref · {bookingId.slice(0, 8)}
+          </p>
           <p className="mt-4 font-serif text-sm leading-relaxed text-muted">
-            Thread is scoped to this booking. Both the customer and the assigned pro can read and post when signed in
-            with the same account referenced on the booking.
+            This conversation is private to you and your coach. Use it to share goals, replay codes, and lobby
+            details before the session.
           </p>
           <div className="mt-6 border border-ui p-4 font-mono text-[11px] uppercase tracking-[0.22em] text-muted">
-            <div className="flex items-center justify-between gap-3">
-              <span>Channel</span>
-              <span className="text-accent">{firebaseConfigured ? "firestore" : "offline"}</span>
-            </div>
-            <div className="mt-3 flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <span>Status</span>
-              <span className="text-fg">{booking?.status ?? (isLocal ? "local" : "unknown")}</span>
+              <span className="text-fg">{booking?.status ?? (isLocal ? "draft" : "pending")}</span>
             </div>
+            {booking && formatScheduledStart(booking) ? (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <span>Scheduled</span>
+                <span className="text-right text-fg">{formatScheduledStart(booking)}</span>
+              </div>
+            ) : null}
             {booking && !isLocal ? (
               <>
-                <div className="mt-3 flex items-center justify-between gap-3">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                   <span>Payment</span>
                   <span className="text-fg">{booking.paymentStatus}</span>
                 </div>
                 {booking.amountCents != null ? (
-                  <div className="mt-3 flex items-center justify-between gap-3">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <span>Total</span>
                     <span className="text-fg">{formatMoney(booking.amountCents, booking.currency)}</span>
                   </div>
                 ) : null}
                 {booking.platformFeeCents != null && booking.amountCents != null ? (
-                  <div className="mt-3 flex items-center justify-between gap-3">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <span>Platform fee</span>
                     <span className="text-fg">{formatMoney(booking.platformFeeCents, booking.currency)}</span>
                   </div>
@@ -229,33 +235,33 @@ export function BookingPage() {
         </div>
       </section>
       <section className="lg:col-span-7">
-        <div className="border-b border-ui px-6 py-6 md:px-10">
+        <div className="border-b border-ui px-5 py-5 sm:px-6 sm:py-6 md:px-10">
           <p className="font-mono text-[11px] uppercase tracking-[0.32em] text-muted">Session chat</p>
         </div>
         {checkoutFlow === "success" ? (
-          <div className="border-b border-ui px-6 py-3 font-serif text-sm text-muted md:px-10">
+          <div className="border-b border-ui px-5 py-3 font-serif text-sm text-muted sm:px-6 md:px-10">
             Payment received—confirming with Stripe. This page refreshes automatically until the booking shows paid.
           </div>
         ) : null}
         {checkoutFlow === "cancel" ? (
-          <div className="border-b border-ui px-6 py-3 font-serif text-sm text-muted md:px-10">
+          <div className="border-b border-ui px-5 py-3 font-serif text-sm text-muted sm:px-6 md:px-10">
             Checkout was cancelled. You can try again when you are ready.
           </div>
         ) : null}
         {error ? (
-          <div className="border-b border-ui bg-alert-bar px-6 py-3 font-mono text-[12px] text-signal-ui md:px-10">
+          <div className="border-b border-ui bg-alert-bar px-5 py-3 font-mono text-[12px] text-signal-ui sm:px-6 md:px-10">
             {error}
           </div>
         ) : null}
         {gate.kind === "loading" ? (
-          <div className="px-6 py-10 font-mono text-[12px] text-muted md:px-10">Loading booking…</div>
+          <div className="px-5 py-10 font-mono text-[12px] text-muted sm:px-6 md:px-10">Loading booking…</div>
         ) : null}
         {gate.kind === "need-auth" ? (
-          <div className="space-y-4 px-6 py-10 md:px-10">
+          <div className="space-y-4 px-5 py-10 sm:px-6 md:px-10">
             <p className="font-serif text-sm text-muted">Sign in to read and send messages for this booking.</p>
             <button
               type="button"
-              className="border border-ui bg-stone-200/80 px-6 py-3 font-mono text-[11px] uppercase tracking-[0.28em] text-fg hover:bg-stone-300/90 dark:bg-parchment/5 dark:hover:bg-parchment/10"
+              className="w-full border border-ui bg-stone-200/80 px-6 py-3 font-mono text-[11px] uppercase tracking-[0.28em] text-fg hover:bg-stone-300/90 dark:bg-parchment/5 dark:hover:bg-parchment/10 sm:w-auto"
               onClick={() =>
                 navigate(
                   `/login?redirect=${encodeURIComponent(bookingId ? `/bookings/${bookingId}` : "/play")}`,
@@ -267,43 +273,46 @@ export function BookingPage() {
           </div>
         ) : null}
         {gate.kind === "denied" ? (
-          <div className="px-6 py-10 font-serif text-sm text-muted md:px-10">
+          <div className="px-5 py-10 font-serif text-sm text-muted sm:px-6 md:px-10">
             You do not have access to this booking.
           </div>
         ) : null}
         {gate.kind === "not-found" ? (
-          <div className="px-6 py-10 font-serif text-sm text-muted md:px-10">That booking could not be loaded.</div>
+          <div className="px-5 py-10 font-serif text-sm text-muted sm:px-6 md:px-10">
+            That booking could not be loaded.
+          </div>
         ) : null}
         {gate.kind === "local-demo" ? (
-          <div className="px-6 py-10 font-serif text-sm text-muted md:px-10">
-            This booking id is local-only. Add Firebase keys to persist requests, attach pros, and unlock realtime
-            chat.
+          <div className="px-5 py-10 font-serif text-sm text-muted sm:px-6 md:px-10">
+            This is a preview booking. Sign in and request a session from a coach to create a real booking with
+            chat and secure checkout.
           </div>
         ) : null}
         {gate.kind === "offline" ? (
-          <div className="px-6 py-10 font-serif text-sm text-muted md:px-10">
-            Firebase is not configured in this build, so booking verification and chat are unavailable. Copy
-            .env.example to .env, add your web app keys, and reload.
+          <div className="px-5 py-10 font-serif text-sm text-muted sm:px-6 md:px-10">
+            Bookings are temporarily unavailable. Please try again in a few minutes.
           </div>
         ) : null}
         {gate.kind === "ok" ? (
           <div className="flex min-h-[420px] flex-col">
-            <div className="flex-1 space-y-3 px-6 py-6 md:px-10">
+            <div className="flex-1 space-y-3 px-5 py-5 sm:px-6 sm:py-6 md:px-10">
               {messages.length === 0 ? (
                 <p className="font-serif text-sm text-muted">No messages yet. Open with a short plan for the hour.</p>
               ) : (
                 messages.map((m) => (
                   <div key={m.id} className="border border-ui-soft p-3">
-                    <div className="flex items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.22em] text-muted">
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-[10px] uppercase tracking-[0.22em] text-muted">
                       <span className="text-fg">{m.authorName}</span>
                       <span>{formatWhen(m)}</span>
                     </div>
-                    <p className="mt-2 font-serif text-sm text-stone-900/90 dark:text-parchment/90">{m.text}</p>
+                    <p className="mt-2 break-words font-serif text-sm text-stone-900/90 dark:text-parchment/90">
+                      {m.text}
+                    </p>
                   </div>
                 ))
               )}
             </div>
-            <div className="border-t border-ui bg-panel-deep px-6 py-4 md:px-10">
+            <div className="border-t border-ui bg-panel-deep px-5 py-4 sm:px-6 md:px-10">
               <label className="font-mono text-[11px] uppercase tracking-[0.26em] text-muted" htmlFor="msg">
                 Message
               </label>
@@ -317,7 +326,7 @@ export function BookingPage() {
                 />
                 <button
                   type="button"
-                  className="border border-ui bg-stone-200/80 px-6 py-3 font-mono text-[11px] uppercase tracking-[0.28em] text-fg hover:bg-stone-300/90 dark:bg-parchment/5 dark:hover:bg-parchment/10"
+                  className="w-full border border-ui bg-stone-200/80 px-6 py-3 font-mono text-[11px] uppercase tracking-[0.28em] text-fg hover:bg-stone-300/90 dark:bg-parchment/5 dark:hover:bg-parchment/10 md:w-auto"
                   onClick={() => void onSend()}
                 >
                   Send
